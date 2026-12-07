@@ -3,7 +3,12 @@ import { ArrowRight, FileText, Mic, ScanSearch } from 'lucide-react'
 import { TextureButton } from '@/components/ui/texture-button'
 import KeyboardScene from './KeyboardScene.jsx'
 import PixelGrid from './PixelGrid.jsx'
+import CustomCursor from './CustomCursor.jsx'
+import TornEdge from './TornEdge.jsx'
+import { SELECTED_WORK } from './sticker/StickerWord.jsx'
 import Navbar from './Navbar.jsx'
+import WorkPage, { WorkCards } from './WorkPage.jsx'
+import PageGrab from './transition/PageGrab.jsx'
 import StickerName from './sticker/StickerName.jsx'
 import { playKey, unlockSound } from './keySound.js'
 
@@ -12,6 +17,9 @@ const WORK_URL = '#work'
 const RESUME_URL = '/resume.pdf' // put the file at public/resume.pdf
 
 const PHRASES = ['Creative Designer', 'Tech Oriented', 'AI Assisted Design']
+
+// Faint warm tint of the hero "sheet" (the torn edge uses the same colour).
+const HERO_TINT = 'rgba(110, 90, 60, 0.045)'
 
 // Collage stickers cut from the ransom-letter SVG. Repeated letters get their own tilt/offset.
 const WORDS = [
@@ -41,6 +49,17 @@ const shiftFor = (ch) => (LEFT_HAND.has(ch.toLowerCase()) ? 'shiftR' : 'shiftL')
 export default function App() {
   const kb = useRef(null)
   const stickers = useRef(null)
+  const sheet = useRef(null) // the hero "page" the hand picks up
+  const grabMark = useRef(null) // top-centre of that page, where the hand pinches
+
+  // #work shows the Work page; anything else is the hero. The browser back button works too.
+  const routeFromHash = () => (window.location.hash === '#work' ? 'work' : 'hero')
+  const [route, setRoute] = useState(routeFromHash)
+  useEffect(() => {
+    const onHash = () => setRoute(routeFromHash())
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
   const [text, setText] = useState('')
   const [selected, setSelected] = useState(false)
 
@@ -120,48 +139,81 @@ export default function App() {
   }, [])
 
   return (
-    <main className="paper relative isolate flex min-h-dvh flex-col items-center justify-center pb-10 pt-24 md:justify-start md:pb-0 md:pt-[clamp(104px,15vh,160px)]">
-      <PixelGrid />
+    <>
+      <WorkPage active={route === 'work'} />
+      <main ref={sheet} className="paper relative isolate z-10">
+        <PixelGrid />
+        <span ref={grabMark} aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 h-px w-px" />
+        <div style={{ background: HERO_TINT }} className="flex h-dvh min-h-[520px] flex-col items-center justify-center overflow-hidden pb-[76px] pt-[clamp(20px,5vh,48px)] md:justify-start md:pb-0 md:pt-[clamp(28px,8vh,110px)]">
+          <StickerName ref={stickers} words={WORDS} label="Dev Chaudhary" sizeClass="h-[min(calc((100vw-20px)/6.7),96px)] lg:h-[84px]" />
+
+          <div data-snap data-cursor="Creative designer, tech oriented, AI assisted" className="mt-[clamp(18px,4.5vh,52px)] w-full max-w-[632px] px-4">
+            <p className="sr-only">Creative Designer, Tech Oriented, AI Assisted Design</p>
+            <div
+              className="flex h-12 items-center gap-3 rounded-[4px] border border-[var(--line-soft)] bg-[var(--card)] px-4 shadow-[0_1px_2px_rgba(74,59,46,0.08),0_6px_18px_-8px_rgba(74,59,46,0.25)]"
+              aria-hidden="true"
+            >
+              <span className="flex min-w-0 flex-1 items-center overflow-hidden whitespace-nowrap font-sans text-[clamp(16px,2.4vw,20px)] text-[var(--ink)]">
+                <span className={selected ? 'bg-[var(--select)]' : ''}>{text}</span>
+                <span className="caret ml-[1px] inline-block h-[1.15em] w-[2px] bg-[var(--ink)]" />
+              </span>
+              <Mic size={18} strokeWidth={1.6} className="shrink-0 text-[var(--muted)]" />
+              <ScanSearch size={18} strokeWidth={1.6} className="shrink-0 text-[var(--muted)]" />
+            </div>
+          </div>
+
+          <nav data-snap aria-label="Primary" className="mt-5 flex w-full justify-center gap-3 px-4">
+            <div className="w-[min(46%,176px)]">
+              <TextureButton asChild variant="blue" size="lg" className="block">
+                <a href={WORK_URL} data-cursor="Watch a hand grab this page ✋">
+                  See my work
+                  <ArrowRight size={16} strokeWidth={1.8} aria-hidden="true" />
+                </a>
+              </TextureButton>
+            </div>
+            <div className="w-[min(46%,176px)]">
+              <TextureButton asChild variant="secondary" size="lg" className="block">
+                <a href={RESUME_URL} target="_blank" rel="noopener noreferrer" data-cursor="Opens my resume (PDF)">
+                  <FileText size={16} strokeWidth={1.8} aria-hidden="true" />
+                  View resume
+                </a>
+              </TextureButton>
+            </div>
+          </nav>
+
+          <div className="relative mt-3 min-h-0 w-full flex-1 max-h-[min(58vh,82vw)] [mask-image:linear-gradient(to_bottom,black_72%,transparent)] md:max-h-none md:[mask-image:linear-gradient(to_bottom,black_86%,transparent)]">
+            <div data-cursor="Typing my intro, one key at a time" className="absolute inset-0">
+              <KeyboardScene ref={kb} onKeyDown={onKeyDown} />
+            </div>
+          </div>
+        </div>
+
+        <TornEdge fill={HERO_TINT} />
+
+        {/* The same work as the Work page, for people who just keep scrolling. */}
+        {/* Under the torn edge: plain paper (no grid lines), with squares lit by wandering "ghost" cursors. */}
+        <div className="relative isolate bg-[var(--paper)]">
+          <PixelGrid follow={false} ghosts={2} />
+          <section id="selected-work" aria-labelledby="selected-work-title" className="relative mx-auto max-w-[1080px] px-4 pb-32 pt-[clamp(80px,calc(8vh+40px),136px)] sm:px-6">
+            <div className="mb-[clamp(28px,5vw,52px)]">
+              <StickerName
+                as="h2"
+                id="selected-work-title"
+                words={SELECTED_WORK}
+                label="Selected work"
+                layoutClass="flex flex-wrap items-center justify-center gap-x-[clamp(16px,2.6vw,30px)] gap-y-2"
+                sizeClass="h-[clamp(40px,6.4vw,64px)]"
+                pasteOnView
+                enabled={route === 'hero'}
+              />
+            </div>
+            <WorkCards active={route === 'hero'} />
+          </section>
+        </div>
+      </main>
       <Navbar soundOn={soundOn} toggleSound={toggleSound} soundHint={soundOn && !unlocked} onResetLetters={() => stickers.current?.reset()} />
-      <StickerName ref={stickers} words={WORDS} label="Dev Chaudhary" sizeClass="h-[min(calc((100vw-20px)/6.7),96px)] lg:h-[84px]" />
-
-      <div className="mt-[clamp(28px,6vh,56px)] w-full max-w-[632px] px-4">
-        <p className="sr-only">Creative Designer, Tech Oriented, AI Assisted Design</p>
-        <div
-          className="flex h-12 items-center gap-3 rounded-[4px] border border-[var(--line-soft)] bg-[var(--card)] px-4 shadow-[0_1px_2px_rgba(74,59,46,0.08),0_6px_18px_-8px_rgba(74,59,46,0.25)]"
-          aria-hidden="true"
-        >
-          <span className="flex min-w-0 flex-1 items-center overflow-hidden whitespace-nowrap font-sans text-[clamp(16px,2.4vw,20px)] text-[var(--ink)]">
-            <span className={selected ? 'bg-[var(--select)]' : ''}>{text}</span>
-            <span className="caret ml-[1px] inline-block h-[1.15em] w-[2px] bg-[var(--ink)]" />
-          </span>
-          <Mic size={18} strokeWidth={1.6} className="shrink-0 text-[var(--muted)]" />
-          <ScanSearch size={18} strokeWidth={1.6} className="shrink-0 text-[var(--muted)]" />
-        </div>
-      </div>
-
-      <nav aria-label="Primary" className="mt-5 flex w-full justify-center gap-3 px-4">
-        <div className="w-[min(46%,176px)]">
-          <TextureButton asChild variant="blue" size="lg" className="block">
-            <a href={WORK_URL}>
-              See my work
-              <ArrowRight size={16} strokeWidth={1.8} aria-hidden="true" />
-            </a>
-          </TextureButton>
-        </div>
-        <div className="w-[min(46%,176px)]">
-          <TextureButton asChild variant="secondary" size="lg" className="block">
-            <a href={RESUME_URL} target="_blank" rel="noopener noreferrer">
-              <FileText size={16} strokeWidth={1.8} aria-hidden="true" />
-              View resume
-            </a>
-          </TextureButton>
-        </div>
-      </nav>
-
-      <div className="relative mt-3 aspect-[5/4] max-h-[62vh] w-full [mask-image:linear-gradient(to_bottom,black_72%,transparent)] md:aspect-auto md:max-h-none md:min-h-[380px] md:flex-1 md:[mask-image:none]">
-        <KeyboardScene ref={kb} onKeyDown={onKeyDown} />
-      </div>
-    </main>
+      <PageGrab route={route} sheetRef={sheet} markerRef={grabMark} />
+      <CustomCursor />
+    </>
   )
 }

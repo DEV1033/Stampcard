@@ -4,7 +4,7 @@ import { TextureButton } from '@/components/ui/texture-button'
 
 // PLACEHOLDER targets: point these at your real sections or pages once they exist.
 const LINKS = [
-  { label: 'Work', href: '#work' },
+  { label: 'Work', href: '#work', cursor: 'A hand will take you there ✋' },
   { label: 'About', href: '#about' },
   { label: 'Craft', href: '#craft' },
   { label: 'Contact', href: '#contact' },
@@ -12,11 +12,11 @@ const LINKS = [
 const CONTACT_URL = '#contact'
 
 const iconBtn =
-  'grid h-9 w-9 shrink-0 place-items-center rounded-full text-[var(--ink)] transition-colors hover:bg-[var(--chip)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ink)]'
+  'grid h-8 w-8 shrink-0 place-items-center rounded-full text-[var(--ink)] transition-colors hover:bg-[var(--chip)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--ink)]'
 const linkCls =
-  'rounded-full px-3.5 py-2 text-[15px] text-[var(--muted)] transition-colors hover:bg-[var(--chip)] hover:text-[var(--ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ink)]'
+  'rounded-full px-3 py-1.5 text-[14px] text-[var(--muted)] transition-colors hover:bg-[var(--chip)] hover:text-[var(--ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ink)]'
 
-// Floating top navigation: brand, section links, sound + letter-reset controls and a contact button.
+// Floating bottom navigation: brand, section links, sound + letter-reset controls and a contact button.
 export default function Navbar({ soundOn, toggleSound, soundHint, onResetLetters }) {
   const [open, setOpen] = useState(false)
   const wrapRef = useRef(null)
@@ -41,41 +41,42 @@ export default function Navbar({ soundOn, toggleSound, soundHint, onResetLetters
   }, [open])
 
   return (
-    <header ref={wrapRef} className="fixed inset-x-0 top-3 z-50 px-3 md:top-4">
-      <div className="relative mx-auto max-w-[1040px]">
+    <header ref={wrapRef} className="fixed inset-x-0 bottom-[max(12px,env(safe-area-inset-bottom))] z-50 px-3 md:bottom-4">
+      <div className="relative mx-auto w-fit max-w-full">
         <nav
           aria-label="Main"
-          className="flex h-14 items-center gap-1 rounded-full border border-[var(--line-soft)] bg-[color-mix(in_srgb,var(--card)_85%,transparent)] pl-2 pr-1.5 shadow-[0_1px_2px_rgba(40,32,24,0.06),0_12px_32px_-14px_rgba(40,32,24,0.28)] backdrop-blur-md"
+          className="flex h-12 items-center gap-0.5 rounded-full border border-[var(--line-soft)] bg-[color-mix(in_srgb,var(--card)_85%,transparent)] px-3 shadow-[0_1px_2px_rgba(40,32,24,0.06),0_12px_32px_-14px_rgba(40,32,24,0.28)] backdrop-blur-md"
         >
           {/* Brand: a mini "DC" made from the name stickers */}
           <a
-            href="#top"
+            href="#"
             onClick={(e) => {
+              // On the Work page this brings the hero back (the hand lays it down again).
+              if (window.location.hash) return
               e.preventDefault()
               window.scrollTo({ top: 0, behavior: 'smooth' })
             }}
-            className="flex shrink-0 items-center gap-2.5 rounded-full py-1 pl-1 pr-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ink)]"
-            aria-label="Dev Chaudhary, back to top"
+            className="flex shrink-0 items-center rounded-full py-1 pl-1 pr-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--ink)]"
+            aria-label="Dev Chaudhary, home"
           >
             <span className="flex items-center" aria-hidden="true">
-              <img src="/letters/D.svg" alt="" draggable="false" className="tile h-8 w-auto -rotate-6" />
-              <img src="/letters/C.svg" alt="" draggable="false" className="tile -ml-1 h-8 w-auto rotate-3" />
+              <img src="/letters/D.svg" alt="" draggable="false" className="tile h-7 w-auto -rotate-6" />
+              <img src="/letters/C.svg" alt="" draggable="false" className="tile -ml-1 h-7 w-auto rotate-3" />
             </span>
-            <span className="hidden text-[15px] font-semibold tracking-tight text-[var(--ink)] sm:inline">Dev Chaudhary</span>
           </a>
 
           {/* Section links (tablet and up) */}
-          <ul className="mx-auto hidden items-center gap-0.5 md:flex">
+          <ul className="hidden items-center md:flex">
             {LINKS.map((l) => (
               <li key={l.label}>
-                <a href={l.href} className={linkCls}>
+                <a href={l.href} className={linkCls} data-cursor={l.cursor}>
                   {l.label}
                 </a>
               </li>
             ))}
           </ul>
 
-          <div className="ml-auto flex items-center gap-0.5 md:ml-0">
+          <div className="flex items-center gap-0.5">
             <button type="button" onClick={onResetLetters} aria-label="Put the name letters back in place" title="Put letters back" className={`${iconBtn} hidden sm:grid`}>
               <RotateCcw size={16} strokeWidth={1.7} />
             </button>
@@ -90,9 +91,9 @@ export default function Navbar({ soundOn, toggleSound, soundHint, onResetLetters
             >
               {soundOn ? <Volume2 size={17} strokeWidth={1.7} /> : <VolumeX size={17} strokeWidth={1.7} />}
             </button>
-            <div className="ml-1.5 hidden w-[124px] md:block">
-              <TextureButton asChild variant="blue" size="default" className="block rounded-full">
-                <a href={CONTACT_URL} className="[&>span]:rounded-full">
+            <div className="ml-1 hidden w-[96px] md:block">
+              <TextureButton asChild variant="blue" size="sm" className="block rounded-full">
+                <a href={CONTACT_URL} className="[&>span]:rounded-full" data-cursor="Say hi 👋">
                   Let&apos;s talk
                 </a>
               </TextureButton>
@@ -112,7 +113,7 @@ export default function Navbar({ soundOn, toggleSound, soundHint, onResetLetters
         </nav>
 
         {soundHint && (
-          <span className="absolute right-3 top-[64px] rounded-full border border-[var(--line-soft)] bg-[var(--card)] px-3 py-1 font-mono text-[11px] text-[var(--muted)] shadow-sm">
+          <span className="absolute right-1 bottom-[56px] whitespace-nowrap rounded-full border border-[var(--line-soft)] bg-[var(--card)] px-3 py-1 font-mono text-[11px] text-[var(--muted)] shadow-sm">
             Tap anywhere for sound
           </span>
         )}
@@ -121,7 +122,7 @@ export default function Navbar({ soundOn, toggleSound, soundHint, onResetLetters
         {open && (
           <div
             id="mobile-menu"
-            className="absolute inset-x-0 top-[64px] rounded-[22px] border border-[var(--line-soft)] bg-[var(--card)] p-2 shadow-[0_18px_40px_-18px_rgba(40,32,24,0.35)] md:hidden"
+            className="absolute left-1/2 bottom-[56px] w-[min(280px,calc(100vw-24px))] -translate-x-1/2 rounded-[22px] border border-[var(--line-soft)] bg-[var(--card)] p-2 shadow-[0_18px_40px_-18px_rgba(40,32,24,0.35)] md:hidden"
           >
             <ul className="flex flex-col">
               {LINKS.map((l) => (

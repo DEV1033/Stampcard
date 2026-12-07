@@ -4,9 +4,10 @@ const CELL = 40 // must match the grid size in .paper (index.css)
 const COLORS = ['74,59,46', '74,59,46', '74,59,46', '241,189,76', '150,196,214'] // ink (mostly), amber, soft blue
 const STEPS = 4 // alpha is quantised into a few levels for a stepped, pixel-like fade
 
-// Squares of the background grid that light up and fade like pixels:
-// a few random twinkles, plus a short trail under the cursor.
-export default function PixelGrid() {
+// Squares of the background grid that light up and fade like pixels: a few random twinkles,
+// plus a short trail under the cursor (`follow`) and/or under invisible wandering "ghost"
+// cursors (`ghosts`), so the grid animates on its own without the mouse moving.
+export default function PixelGrid({ follow = true, ghosts = 0 }) {
   const ref = useRef(null)
 
   useEffect(() => {
@@ -48,7 +49,22 @@ export default function PixelGrid() {
       const j = Math.floor(y / CELL)
       light(i, j, 0.16, 1.1, COLORS[0])
     }
-    if (!reduce) window.addEventListener('pointermove', onMove, { passive: true })
+    if (!reduce && follow) window.addEventListener('pointermove', onMove, { passive: true })
+
+    // Ghost cursors: smooth looping paths across the canvas, each lighting the squares it crosses.
+    const ghostState = Array.from({ length: ghosts }, (_, g) => ({ g, px: null, py: null }))
+    const ghostAt = (g, t) => {
+      const a = t * 0.18 + g * 2.4
+      return [
+        w * (0.5 + 0.44 * Math.sin(a * 1.0 + Math.sin(a * 0.37) * 0.9)),
+        h * (0.5 + 0.44 * Math.sin(a * 0.73 + g * 1.7 + Math.cos(a * 0.29) * 0.8)),
+      ]
+    }
+    const lightAt = (x, y) => {
+      const i = Math.floor((x - ox) / CELL)
+      const j = Math.floor(y / CELL)
+      light(i, j, 0.16, 1.1, COLORS[0])
+    }
 
     let raf
     let last = performance.now()
@@ -65,6 +81,17 @@ export default function PixelGrid() {
         const j = Math.floor(Math.random() * (h / CELL + 1))
         const color = COLORS[Math.floor(Math.random() * COLORS.length)]
         light(i, j, color === COLORS[0] ? 0.07 + Math.random() * 0.06 : 0.22 + Math.random() * 0.12, 1.4 + Math.random() * 1.6, color)
+      }
+
+      for (const gs of ghostState) {
+        const [x, y] = ghostAt(gs.g, now / 1000)
+        // Fill the gap since last frame so the trail has no holes.
+        if (gs.px !== null) {
+          const steps = Math.max(1, Math.ceil(Math.hypot(x - gs.px, y - gs.py) / (CELL / 2)))
+          for (let k = 1; k <= steps; k++) lightAt(gs.px + ((x - gs.px) * k) / steps, gs.py + ((y - gs.py) * k) / steps)
+        }
+        gs.px = x
+        gs.py = y
       }
 
       ctx.clearRect(0, 0, w, h)
@@ -90,7 +117,7 @@ export default function PixelGrid() {
       ro.disconnect()
       window.removeEventListener('pointermove', onMove)
     }
-  }, [])
+  }, [follow, ghosts])
 
   return <canvas ref={ref} className="pointer-events-none absolute inset-0 -z-10 h-full w-full" aria-hidden="true" />
 }

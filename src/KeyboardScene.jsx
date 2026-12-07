@@ -438,7 +438,7 @@ const KeyboardScene = forwardRef(function KeyboardScene({ onKeyDown }, ref) {
     const disposables = []
     const track = (o) => (disposables.push(o), o)
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }) // readable for the page snapshot
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.outputColorSpace = THREE.SRGBColorSpace
     renderer.shadowMap.enabled = true
@@ -789,3 +789,6 @@ const KeyboardScene = forwardRef(function KeyboardScene({ onKeyDown }, ref) {
 })
 
 export default KeyboardScene
+
+// Shared with the page-grab transition hand (src/transition/GrabHand.js).
+export { knitTexture, makeFinger, addNail, skinDetailTexture, makeSkinMaterial, addSkinAttribute, C as PALETTE }

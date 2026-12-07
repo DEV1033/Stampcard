@@ -4,7 +4,7 @@ import { PasteOverlay } from './PasteOverlay.js'
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // One letter tile: pasted onto the page like a sticker, and draggable anywhere.
-function Sticker({ t, order, overlayRef, zTop, sizeClass, registry }) {
+function Sticker({ t, order, overlayRef, zTop, sizeClass, registry, start }) {
   const boxRef = useRef(null) // unrotated box: drag translate lives here
   const url = `/letters/${t.l}.svg`
   const [shown, setShown] = useState(false)
@@ -32,8 +32,12 @@ function Sticker({ t, order, overlayRef, zTop, sizeClass, registry }) {
     [overlayRef, url, t]
   )
 
-  // First paste, staggered letter by letter once the tile image is ready.
+  // First paste, staggered letter by letter once the tile image is ready (and once `start`
+  // is true: headings further down the page wait until they scroll into view).
+  const pasted = useRef(false)
   useEffect(() => {
+    if (!start || pasted.current) return
+    pasted.current = true
     let alive = true
     const img = new Image()
     img.src = url
@@ -41,9 +45,10 @@ function Sticker({ t, order, overlayRef, zTop, sizeClass, registry }) {
     img.decode().then(go, go)
     return () => {
       alive = false
+      pasted.current = false
       anim.current?.cancel()
     }
-  }, [url, order, paste])
+  }, [url, order, paste, start])
 
   // Glide back to the original spot, then paste down again.
   const reset = useCallback(
@@ -85,6 +90,7 @@ function Sticker({ t, order, overlayRef, zTop, sizeClass, registry }) {
   const onPointerDown = (e) => {
     if (e.button !== 0) return
     e.preventDefault()
+    e.stopPropagation()
     const el = boxRef.current
     // Grabbing a letter while it glides back: stop it where it is.
     if (el.style.transition) {
@@ -132,6 +138,7 @@ function Sticker({ t, order, overlayRef, zTop, sizeClass, registry }) {
   return (
     <span
       ref={boxRef}
+      data-cursor="Drag me anywhere"
       className="sticker relative -mx-[0.5%] block cursor-grab touch-none select-none active:cursor-grabbing"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -151,12 +158,27 @@ function Sticker({ t, order, overlayRef, zTop, sizeClass, registry }) {
   )
 }
 
-// "Dev Chaudhary" as collage stickers: each letter is pasted on, then can be dragged anywhere.
-const StickerName = forwardRef(function StickerName({ words, label, sizeClass }, ref) {
+// A word or name as collage stickers: each letter is pasted on, then can be dragged anywhere.
+// `as`/`id`/`layoutClass` set the heading element; `pasteOnView` waits until it scrolls into view;
+// `enabled` holds the paste back while the page it's on isn't showing.
+const StickerName = forwardRef(function StickerName(
+  { words, label, sizeClass, as: Tag = 'h1', id, layoutClass = 'flex flex-col items-center gap-[clamp(6px,1.4vw,16px)] px-2.5', pasteOnView = false, enabled = true },
+  ref
+) {
   const canvasRef = useRef(null)
   const overlayRef = useRef(null)
+  const headRef = useRef(null)
   const zTop = useRef(20)
   const registry = useRef(new Map())
+  const [inView, setInView] = useState(!pasteOnView)
+
+  useEffect(() => {
+    if (!pasteOnView || inView || !enabled) return
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setInView(true), { threshold: 0.35 })
+    io.observe(headRef.current)
+    return () => io.disconnect()
+  }, [pasteOnView, inView, enabled])
+  const start = enabled && inView
 
   // reset(): put every moved letter back where it started, one after another.
   useImperativeHandle(ref, () => ({
@@ -181,16 +203,16 @@ const StickerName = forwardRef(function StickerName({ words, label, sizeClass },
   let order = 0
   return (
     <>
-      <h1 className="flex flex-col items-center gap-[clamp(6px,1.4vw,16px)] px-2.5">
+      <Tag ref={headRef} id={id} className={layoutClass}>
         <span className="sr-only">{label}</span>
         {words.map((word, w) => (
           <span key={w} className="flex items-center" aria-hidden="true">
             {word.map((t, i) => (
-              <Sticker key={i} t={t} order={order++} overlayRef={overlayRef} zTop={zTop} sizeClass={sizeClass} registry={registry} />
+              <Sticker key={i} t={t} order={order++} overlayRef={overlayRef} zTop={zTop} sizeClass={sizeClass} registry={registry} start={start} />
             ))}
           </span>
         ))}
-      </h1>
+      </Tag>
       <canvas ref={canvasRef} aria-hidden="true" className="tile pointer-events-none fixed inset-0 z-[60] block h-full w-full" />
     </>
   )

@@ -69,6 +69,77 @@ body {
   filter: drop-shadow(4px 12px 9px rgba(52, 57, 64, 0.28));
 }
 
+/* ---------- Custom cursor + chat bubble (mouse/trackpad only) ---------- */
+html.custom-cursor,
+html.custom-cursor * {
+  cursor: none !important;
+}
+.cursor-arrow,
+.cursor-bubble {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+html.cursor-visible .cursor-arrow {
+  opacity: 1;
+}
+/* decorative arrow: CTA blue, white outline, soft shadow; tip sits exactly on the pointer */
+.cursor-arrow svg {
+  display: block;
+  margin: -1px 0 0 -1px;
+  overflow: visible;
+  transform-origin: 2px 2px;
+  filter: drop-shadow(0 2px 3px rgba(20, 30, 60, 0.28));
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.cursor-arrow path {
+  fill: #2563eb;
+  stroke: #ffffff;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.cursor-arrow.is-link svg {
+  transform: scale(1.15) rotate(-8deg);
+}
+.cursor-arrow.is-drag path {
+  fill: #f1bd4c; /* amber, the keyboard's press colour: "you can move this" */
+}
+.cursor-arrow.is-drag svg {
+  transform: scale(1.12);
+}
+.cursor-arrow.is-down svg {
+  transform: scale(0.86);
+}
+/* coloured chat bubble, attached like a multiplayer name tag */
+.cursor-bubble {
+  max-width: 240px;
+  padding: 6px 11px 7px;
+  border-radius: 4px 14px 14px 14px; /* small corner points at the arrow */
+  background: #2563eb;
+  color: #ffffff;
+  font: 600 13px/1.35 var(--font-sans);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.25) inset,
+    0 8px 20px -8px rgba(37, 99, 235, 0.6);
+  white-space: normal;
+}
+.cursor-bubble.flip-x {
+  border-radius: 14px 4px 14px 14px;
+}
+.cursor-bubble.flip-y {
+  border-radius: 14px 14px 14px 4px;
+}
+.cursor-bubble.flip-x.flip-y {
+  border-radius: 14px 14px 4px 14px;
+}
+html.cursor-visible .cursor-bubble.is-on {
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .caret {
     animation: none;
