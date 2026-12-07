@@ -1,19 +1,24 @@
 @import "tailwindcss";
 
+/* shadcn convention: dark: styles only apply under a .dark class (this page is light-only). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
-  /* Geist, Averia Serif Libre and Fira Code from Google Fonts (linked in index.html). */
-  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --color-muted-foreground: #4a3b2e;
+  /* Figtree, Averia Serif Libre and Fira Code from Google Fonts (linked in index.html). */
+  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Averia Serif Libre", Georgia, "Times New Roman", serif;
   --font-mono: "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 :root {
-  --paper: #f1ece3;
+  --paper: #ffffff;
   --card: #fffdf9;
   --ink: #2f2620;
   --muted: #9b8f82;
   --line-soft: #e4dacb;
   --select: #c9e4ee;
+  --chip: #f3eee6; /* hover/active background in the navbar */
 }
 
 body {

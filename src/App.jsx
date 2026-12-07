@@ -1,9 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Mic, RotateCcw, ScanSearch, Volume2, VolumeX } from 'lucide-react'
+import { ArrowRight, FileText, Mic, ScanSearch } from 'lucide-react'
+import { TextureButton } from '@/components/ui/texture-button'
 import KeyboardScene from './KeyboardScene.jsx'
 import PixelGrid from './PixelGrid.jsx'
+import Navbar from './Navbar.jsx'
 import StickerName from './sticker/StickerName.jsx'
 import { playKey, unlockSound } from './keySound.js'
+
+// Where the hero buttons go. Replace with your real work page and resume file.
+const WORK_URL = '#work'
+const RESUME_URL = '/resume.pdf' // put the file at public/resume.pdf
 
 const PHRASES = ['Creative Designer', 'Tech Oriented', 'AI Assisted Design']
 
@@ -114,35 +120,9 @@ export default function App() {
   }, [])
 
   return (
-    <main className="paper relative isolate flex min-h-dvh flex-col items-center justify-center py-10 md:justify-start md:pb-0 md:pt-[clamp(40px,10vh,120px)]">
+    <main className="paper relative isolate flex min-h-dvh flex-col items-center justify-center pb-10 pt-24 md:justify-start md:pb-0 md:pt-[clamp(104px,15vh,160px)]">
       <PixelGrid />
-      <div className="fixed right-3 top-3 z-10 flex items-center gap-2 md:right-5 md:top-5">
-        {soundOn && !unlocked && (
-          <span className="rounded-full border border-[var(--line-soft)] bg-[var(--card)] px-3 py-1.5 font-mono text-[12px] text-[var(--muted)] shadow-sm">
-            Tap anywhere for sound
-          </span>
-        )}
-        <button
-          type="button"
-          onClick={() => stickers.current?.reset()}
-          aria-label="Put the name letters back in place"
-          title="Put letters back"
-          className="grid h-10 w-10 place-items-center rounded-full border border-[var(--line-soft)] bg-[var(--card)] text-[var(--ink)] shadow-sm transition-colors hover:bg-[var(--paper)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
-        >
-          <RotateCcw size={17} strokeWidth={1.7} />
-        </button>
-        <button
-          type="button"
-          data-sound-toggle
-          onClick={toggleSound}
-          aria-pressed={soundOn}
-          aria-label={soundOn ? 'Mute keyboard sound' : 'Turn on keyboard sound'}
-          title={soundOn ? 'Mute keyboard sound' : 'Turn on keyboard sound'}
-          className="grid h-10 w-10 place-items-center rounded-full border border-[var(--line-soft)] bg-[var(--card)] text-[var(--ink)] shadow-sm transition-colors hover:bg-[var(--paper)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]"
-        >
-          {soundOn ? <Volume2 size={18} strokeWidth={1.7} /> : <VolumeX size={18} strokeWidth={1.7} />}
-        </button>
-      </div>
+      <Navbar soundOn={soundOn} toggleSound={toggleSound} soundHint={soundOn && !unlocked} onResetLetters={() => stickers.current?.reset()} />
       <StickerName ref={stickers} words={WORDS} label="Dev Chaudhary" sizeClass="h-[min(calc((100vw-20px)/6.7),96px)] lg:h-[84px]" />
 
       <div className="mt-[clamp(28px,6vh,56px)] w-full max-w-[632px] px-4">
@@ -151,7 +131,7 @@ export default function App() {
           className="flex h-12 items-center gap-3 rounded-[4px] border border-[var(--line-soft)] bg-[var(--card)] px-4 shadow-[0_1px_2px_rgba(74,59,46,0.08),0_6px_18px_-8px_rgba(74,59,46,0.25)]"
           aria-hidden="true"
         >
-          <span className="flex min-w-0 flex-1 items-center overflow-hidden whitespace-nowrap font-mono text-[clamp(15px,2.2vw,19px)] text-[var(--ink)]">
+          <span className="flex min-w-0 flex-1 items-center overflow-hidden whitespace-nowrap font-sans text-[clamp(16px,2.4vw,20px)] text-[var(--ink)]">
             <span className={selected ? 'bg-[var(--select)]' : ''}>{text}</span>
             <span className="caret ml-[1px] inline-block h-[1.15em] w-[2px] bg-[var(--ink)]" />
           </span>
@@ -159,6 +139,25 @@ export default function App() {
           <ScanSearch size={18} strokeWidth={1.6} className="shrink-0 text-[var(--muted)]" />
         </div>
       </div>
+
+      <nav aria-label="Primary" className="mt-5 flex w-full justify-center gap-3 px-4">
+        <div className="w-[min(46%,176px)]">
+          <TextureButton asChild variant="blue" size="lg" className="block">
+            <a href={WORK_URL}>
+              See my work
+              <ArrowRight size={16} strokeWidth={1.8} aria-hidden="true" />
+            </a>
+          </TextureButton>
+        </div>
+        <div className="w-[min(46%,176px)]">
+          <TextureButton asChild variant="secondary" size="lg" className="block">
+            <a href={RESUME_URL} target="_blank" rel="noopener noreferrer">
+              <FileText size={16} strokeWidth={1.8} aria-hidden="true" />
+              View resume
+            </a>
+          </TextureButton>
+        </div>
+      </nav>
 
       <div className="relative mt-3 aspect-[5/4] max-h-[62vh] w-full [mask-image:linear-gradient(to_bottom,black_72%,transparent)] md:aspect-auto md:max-h-none md:min-h-[380px] md:flex-1 md:[mask-image:none]">
         <KeyboardScene ref={kb} onKeyDown={onKeyDown} />
