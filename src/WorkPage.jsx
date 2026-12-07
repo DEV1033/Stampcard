@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import PixelGrid from './PixelGrid.jsx'
-import StickerName from './sticker/StickerName.jsx'
-import { SELECTED_WORK } from './sticker/StickerWord.jsx'
+import StickerWord, { SELECTED_WORK } from './sticker/StickerWord.jsx'
 
 // Work page: Dev's case studies as cards, revealed when the hand crumples the hero away.
 // Content comes from the existing portfolio (devchaudhary.com). Media lives in public/work/.
@@ -138,17 +137,7 @@ export default function WorkPage({ active }) {
               <ArrowLeft size={15} strokeWidth={1.8} aria-hidden="true" />
               Back to the start
             </a>
-            <div className="mt-[clamp(20px,4vw,40px)]">
-              <StickerName
-                as="h2"
-                words={SELECTED_WORK}
-                label="Selected work"
-                layoutClass="flex flex-wrap items-center justify-center gap-x-[clamp(16px,2.6vw,30px)] gap-y-2"
-                sizeClass="h-[clamp(40px,6.4vw,64px)]"
-                pasteOnView
-                enabled={active}
-              />
-            </div>
+            <StickerWord words={SELECTED_WORK} label="Selected work" className="mt-[clamp(20px,4vw,40px)]" />
           </header>
 
           <WorkCards active={active} />

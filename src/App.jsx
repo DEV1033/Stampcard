@@ -5,7 +5,7 @@ import KeyboardScene from './KeyboardScene.jsx'
 import PixelGrid from './PixelGrid.jsx'
 import CustomCursor from './CustomCursor.jsx'
 import TornEdge from './TornEdge.jsx'
-import { SELECTED_WORK } from './sticker/StickerWord.jsx'
+import StickerWord, { SELECTED_WORK } from './sticker/StickerWord.jsx'
 import Navbar from './Navbar.jsx'
 import WorkPage, { WorkCards } from './WorkPage.jsx'
 import PageGrab from './transition/PageGrab.jsx'
@@ -195,18 +195,7 @@ export default function App() {
         <div className="relative isolate bg-[var(--paper)]">
           <PixelGrid follow={false} ghosts={2} />
           <section id="selected-work" aria-labelledby="selected-work-title" className="relative mx-auto max-w-[1080px] px-4 pb-32 pt-[clamp(80px,calc(8vh+40px),136px)] sm:px-6">
-            <div className="mb-[clamp(28px,5vw,52px)]">
-              <StickerName
-                as="h2"
-                id="selected-work-title"
-                words={SELECTED_WORK}
-                label="Selected work"
-                layoutClass="flex flex-wrap items-center justify-center gap-x-[clamp(16px,2.6vw,30px)] gap-y-2"
-                sizeClass="h-[clamp(40px,6.4vw,64px)]"
-                pasteOnView
-                enabled={route === 'hero'}
-              />
-            </div>
+            <StickerWord id="selected-work-title" words={SELECTED_WORK} label="Selected work" className="mb-[clamp(28px,5vw,52px)]" />
             <WorkCards active={route === 'hero'} />
           </section>
         </div>
